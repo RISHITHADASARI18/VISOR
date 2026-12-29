@@ -140,3 +140,204 @@ footer>span{font-size:8px}
 .new-job-button:hover{border-color:#0E3CBD;color:#fff}
 [hidden]{display:none!important}
 @media(max-width:760px){.upload-section{padding:75px 0 85px}.upload-intro{grid-template-columns:1fr;gap:24px;padding:38px 0}.upload-layout{grid-template-columns:1fr;gap:20px}.upload-card{min-height:310px;padding:22px}.upload-side{gap:17px}.job-panel{padding:17px}.job-heading h3{font-size:18px}.frame-results{grid-template-columns:repeat(2,1fr)}.frame-results img{height:100px}.model-result-head{font-size:7px}.upload-specs{gap:9px;font-size:7px}}
+#app,
+.upload-layout,
+.upload-card,
+.upload-side,
+.job-panel,
+.model-result,
+.model-viewer {
+    min-width: 0;
+}
+img,
+canvas,
+svg {
+    max-width: 100%;
+}
+@media (min-width: 761px) and (max-width: 1024px) {
+    #app {
+        padding: 0 4vw;
+    }
+.upload-layout {
+ grid-template-columns: 1fr 1fr;
+  gap: 20px;
+ }
+.process-grid,
+.implementation-intro,
+.upload-intro {
+ gap: 5%;
+}
+.implementation-steps {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+    .implementation-card:nth-child(3) {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+        padding-left: 0;
+    }
+
+    .implementation-card:nth-child(4) {
+        border-top: 1px solid var(--line);
+    }
+
+    .model-layer {
+        width: 90%;
+    }
+}
+@media (max-width: 760px) {
+    body {
+        overflow-x: hidden;
+    }
+
+    #app {
+        width: 100%;
+        padding-left: 16px;
+        padding-right: 16px;
+        overflow-x: clip;
+    }
+
+    .topbar {
+        gap: 12px;
+    }
+
+    .menu-button {
+        min-width: 44px;
+        min-height: 44px;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .nav-links {
+        width: 100%;
+    }
+
+    .hero-title-wrap {
+        width: 100%;
+        overflow: hidden;
+    }
+
+    h1 {
+        font-size: clamp(60px, 17vw, 120px);
+        overflow-wrap: anywhere;
+    }
+
+    .demo-heading {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .scene {
+        width: 100%;
+        height: clamp(280px, 85vw, 390px);
+    }
+
+    .scene-topline {
+        gap: 8px;
+    }
+
+    .slider-meta,
+    .range-ticks {
+        gap: 8px;
+    }
+
+    input[type="range"] {
+        height: 32px;
+        touch-action: pan-y;
+    }
+
+    .stage-description {
+        flex-wrap: wrap;
+    }
+
+    .stage-description p {
+        min-width: 0;
+    }
+
+    .upload-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .upload-card {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .upload-button {
+        min-height: 44px;
+        justify-content: center;
+    }
+
+    .job-heading {
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+
+    .job-state {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    .job-meta {
+        flex-wrap: wrap;
+        gap: 10px;
+        line-height: 1.6;
+    }
+
+    .frame-results {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .model-result-head {
+        flex-wrap: wrap;
+        line-height: 1.7;
+    }
+
+    .model-viewer {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .model-viewer canvas {
+        max-width: 100%;
+    }
+
+    .new-job-button {
+        min-height: 44px;
+        max-width: 100%;
+    }
+
+    .under-demo,
+    .implementation-outro {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+}
+@media (max-width: 380px) {
+    #app {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .brand {
+        font-size: 10px;
+        letter-spacing: .1em;
+    }
+
+    .hero-action {
+        gap: 15px;
+        padding: 13px 15px;
+    }
+
+    .job-panel {
+        padding: 13px;
+    }
+
+    .upload-card {
+        padding: 18px 12px;
+    }
+
+    .scene-coordinates {
+        font-size: 6px;
+    }
+}
