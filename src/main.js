@@ -60,16 +60,44 @@ ticks.forEach((tick,i)=>tick.addEventListener('click',()=>{
 
 // Subtle pointer parallax keeps the scene feeling like a physical surface.
 scene.addEventListener('pointermove', event => {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const rect=scene.getBoundingClientRect();
-  const x=(event.clientX-rect.left)/rect.width-.5;
-  const y=(event.clientY-rect.top)/rect.height-.5;
-  model.querySelector('.architecture-model').style.transform='rotateX('+(y*-3)+'deg) rotateY('+(x*4)+'deg)';
-});
-scene.addEventListener('pointerleave',()=>{model.querySelector('.architecture-model').style.transform='';});
+  if (
+    event.pointerType === 'touch' ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) return;
 
-document.querySelector('.menu-button').addEventListener('click',()=>{
-  document.querySelector('.nav-links').classList.toggle('menu-open');
+  const rect = scene.getBoundingClientRect();
+  const x = (event.clientX - rect.left) / rect.width - 0.5;
+  const y = (event.clientY - rect.top) / rect.height - 0.5;
+
+  model.querySelector('.architecture-model').style.transform =
+    'rotateX(' + (y * -3) + 'deg) rotateY(' + (x * 4) + 'deg)';
+});
+
+scene.addEventListener('pointerleave', () => {
+  model.querySelector('.architecture-model').style.transform = '';
+});
+const menuButton = document.querySelector('.menu-button');
+const navLinks = document.querySelector('.nav-links');
+
+menuButton.setAttribute('aria-expanded', 'false');
+
+menuButton.addEventListener('click', () => {
+  const isOpen = navLinks.classList.toggle('menu-open');
+  menuButton.setAttribute('aria-expanded', String(isOpen));
+});
+
+navLinks.querySelectorAll('a').forEach(link => {
+  link.addEventListener('click', () => {
+    navLinks.classList.remove('menu-open');
+    menuButton.setAttribute('aria-expanded', 'false');
+  });
+});
+
+document.addEventListener('click', event => {
+  if (!menuButton.contains(event.target) && !navLinks.contains(event.target)) {
+    navLinks.classList.remove('menu-open');
+    menuButton.setAttribute('aria-expanded', 'false');
+  }
 });
 
 render(0);
@@ -193,53 +221,98 @@ async function mountModelViewer(url) {
   const host = document.querySelector('#modelViewer');
   if (viewerCleanup) viewerCleanup();
   host.innerHTML = '';
+
   const scene3D = new THREE.Scene();
   scene3D.background = new THREE.Color(0x080a10);
-  const camera = new THREE.PerspectiveCamera(45, host.clientWidth / 420, 0.01, 10000);
+
+  const getViewerSize = () => ({
+    width: Math.max(host.clientWidth, 1),
+    height: Math.max(host.clientHeight, 280)
+  });
+
+  const viewerSize = getViewerSize();
+
+  const camera = new THREE.PerspectiveCamera(
+    45,
+    viewerSize.width / viewerSize.height,
+    0.01,
+    10000
+  );
+
   camera.position.set(3, 2.4, 4);
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+
+  const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: false
+  });
+
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(host.clientWidth, 420);
+  renderer.setSize(viewerSize.width, viewerSize.height);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   host.append(renderer.domElement);
+
   scene3D.add(new THREE.HemisphereLight(0xc9d8ff, 0x252b3b, 2.1));
+
   const key = new THREE.DirectionalLight(0xffffff, 2.2);
   key.position.set(4, 7, 5);
   scene3D.add(key);
+
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.06;
+
   const loader = new GLTFLoader();
+
   loader.load(url, gltf => {
     const object = gltf.scene;
     const box = new THREE.Box3().setFromObject(object);
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3());
+
     object.position.sub(center);
     scene3D.add(object);
+
     const maxDim = Math.max(size.x, size.y, size.z) || 1;
+
     camera.position.set(maxDim * 1.7, maxDim * 1.25, maxDim * 1.7);
     camera.near = maxDim / 1000;
     camera.far = maxDim * 100;
     camera.updateProjectionMatrix();
+
     controls.target.set(0, 0, 0);
     controls.update();
   }, undefined, error => {
     host.innerHTML = '<div class="viewer-placeholder">MODEL COULD NOT BE LOADED. DOWNLOAD THE GLB TO INSPECT IT.</div>';
     console.error(error);
   });
+
   let frame;
-  const animate = () => { frame = requestAnimationFrame(animate); controls.update(); renderer.render(scene3D, camera); };
-  animate();
-  const resize = () => {
-    const width = host.clientWidth;
-    camera.aspect = width / 420;
-    camera.updateProjectionMatrix();
-    renderer.setSize(width, 420);
+
+  const animate = () => {
+    frame = requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene3D, camera);
   };
+
+  animate();
+
+  const resize = () => {
+    const { width, height } = getViewerSize();
+
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(width, height);
+  };
+
+  const resizeObserver = new ResizeObserver(resize);
+  resizeObserver.observe(host);
+
   window.addEventListener('resize', resize);
+
   viewerCleanup = () => {
     cancelAnimationFrame(frame);
+    resizeObserver.disconnect();
     window.removeEventListener('resize', resize);
     controls.dispose();
     renderer.dispose();
@@ -247,8 +320,12 @@ async function mountModelViewer(url) {
   };
 }
 
-uploadButton.addEventListener('click', event => {
-  if (!videoInput.files?.length) return;
+uploadButton.addEventListener('click', () => {
+  if (videoInput.files?.length) {
+    uploadVideo(videoInput.files[0]);
+  } else {
+    videoInput.click();
+  }
 });
 videoInput.addEventListener('change', () => { if (videoInput.files?.[0]) uploadVideo(videoInput.files[0]); });
 dropZone.addEventListener('dragover', event => { event.preventDefault(); dropZone.classList.add('dragging'); });
