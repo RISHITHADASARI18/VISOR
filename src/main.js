@@ -319,14 +319,6 @@ async function mountModelViewer(url) {
     renderer.domElement.remove();
   };
 }
-
-uploadButton.addEventListener('click', () => {
-  if (videoInput.files?.length) {
-    uploadVideo(videoInput.files[0]);
-  } else {
-    videoInput.click();
-  }
-});
 videoInput.addEventListener('change', () => { if (videoInput.files?.[0]) uploadVideo(videoInput.files[0]); });
 dropZone.addEventListener('dragover', event => { event.preventDefault(); dropZone.classList.add('dragging'); });
 dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragging'));
